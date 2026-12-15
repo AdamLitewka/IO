@@ -1,0 +1,50 @@
+B0. Wspinaczka first improvement na kartce
+
+Z trasy NN [1 2 5 3 4] wykonuj wspinaczkę first improvement z ruchem invert. Ruchy sprawdzaj w kolejności invert(2..3), invert(2..4), invert(3..4), invert(3..5), invert(4..5) i wykonuj pierwszy, który skraca trasę (Δ < 0). Zapisz kolejne długości. Porównaj z przykładem best improvement w teorii: czy wynik jest ten sam? Ile kroków potrzeba? Sprawdź swój kod HC na tej macierzy.
+
+Wspinaczka first improvement:
+
+trasa początkowa
+[1 2 5 3 4]
+dł 930
+
+krok 1
+invert(2..3) 924 Δ = -6 - poprawia
+[1 5 2 3 4]
+
+krok 2
+invert(2..3) 930 Δ = +6 - nie poprawia
+invert(2..4) 869 Δ = -55 - poprawia
+[1 3 2 5 4]
+
+krok 3
+invert(2..3) 818 Δ = -51 - poprawia
+[1 2 3 5 4]
+
+krok 4
+invert(2..3) 869 Δ = +51 - nie poprawia
+invert(2..4) 770 Δ = -48 - poprawia
+[1 5 3 2 4]
+
+krok 5
+invert(2..3) 827 Δ = +57 - nie poprawia
+invert(2..4) 818 Δ = +48
+invert(3..4) 924 Δ = +154
+invert(3..5) 852 Δ = +82
+invert(4..5) 913 Δ = +143
+
+żaden nie poprawia wyniku
+
+odp:
+Trasa: [1 5 3 2 4]
+Długość: 770
+
+
+Porównanie z wynikiem z teorii:
+Cecha		First improvement	Best improvement
+Długość pocz.:	930			930
+Długość końc.:	770			770
+Liczba ruchów:	4			2
+
+Wynik jest ten sam, potrzeba więcej kroków.
+Znaleźliśmy optimum lokalne, bo żaden z pięciu sprawdzanych sąsiadów nie poprawia trasy.
