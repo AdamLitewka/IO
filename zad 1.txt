@@ -1,0 +1,40 @@
+1. Dla [1 2 3 4 5 6 7] i pozycji i = 2, j = 5 zapisz wynik swap, insert i invert (bez zaglądania do teorii).
+[1 2 3 4 5 6 7] 
+i = 2
+j = 5 
+swap [1 5 3 4 2 6 7] 
+insert [1 3 4 5 2 6 7] 
+invert [1 5 4 3 2 6 7] 
+
+
+2. Ile krawędzi trasy TSP zmienia każdy z ruchów?
+swap max 4 krawędzie
+insert 3 krawędzie
+invert 2 krawędzie
+
+
+3. Ilu sąsiadów ma rozwiązanie dla n = 29 w każdym z trzech sąsiedztw?
+swap
+n(n-1)/2 = 29*28/2 = 406
+
+insert
+n(n-2) = 29*27 = 783
+
+invert
+n(n-1)/2 - 1 = 405
+
+4. Sprawdź w wizualizacje/operatory.html, sekcja 1: ustaw typ ruchu oraz i = 2, j = 5. Trasa ma tam 10 miast w losowej kolejności, więc liczby są inne niż w [1 2 3 4 5 6 7], ale porównaj, które pozycje się zmieniają i ile krawędzi jest zmienionych.
+
+skąd ten plik html?
+
+liczba zmienionych krawędzi pozostaje taka sama
+
+5. Trasa NN [1 2 5 3 4] (930). Wykonaj invert(2..4): jaka jest nowa trasa? Policz jej długość i Δ, a potem sprawdź Δ wzorem 2-opt (macierz 5 miast w teorii). Które dwie krawędzie znikają, a które dwie dochodzą?
+
+1 2 5 3 4 1 przed
+1 3 5 2 4 1 po
+
+Delta=d(1,3)+d(2,4)-d(1,2)-d(3,4)
+
+długość:
+Δ = 
