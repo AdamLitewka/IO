@@ -23,7 +23,7 @@ def load_matrix(path):
             v = row[j + 1] if j + 1 < len(row) else None
             if v is None:
                 if i != j:
-                    raise ValueError(f"{path}: pusta komórka poza przekątną (miasta {i+1}, {j+1})")
+                    raise ValueError(f"{path}: pusta komorka poza przekatna (miasta {i+1}, {j+1})")
                 v = 0
             d_row.append(v)
         d.append(d_row)
@@ -227,6 +227,225 @@ def compare_moves(d, seed=42, repeats=5):
 
     return results
 
+# zad 3
+
+import math
+
+def random_neighbor(s, move, rng):
+    n = len(s)
+
+    i, j = rng.sample(range(1, n), 2)
+
+    if move == "swap":
+        return swap(s, i, j)
+
+    elif move == "insert":
+        return insert(s, i, j)
+
+    elif move == "invert":
+        if i > j:
+            i, j = j, i
+        return invert(s, i, j)
+
+    else:
+        raise ValueError("Nieznany typ ruchu")
+
+
+def simulated_annealing(s, d, T0, alpha, L, Tmin,
+                        move="invert", seed=None):
+
+    rng = random.Random(seed)
+
+    current = s.copy()
+    current_length = tour_length(current, d)
+
+    best_tour = current.copy()
+    best_length = current_length
+
+    T = T0
+
+    while T > Tmin:
+
+        for _ in range(L):
+
+            neighbor = random_neighbor(current, move, rng)
+            neighbor_length = tour_length(neighbor, d)
+
+            delta = neighbor_length - current_length
+
+            if delta <= 0 or rng.random() < math.exp(-delta / T):
+
+                current = neighbor
+                current_length = neighbor_length
+
+            if current_length < best_length:
+
+                best_tour = current.copy()
+                best_length = current_length
+
+        T *= alpha
+
+    return best_tour, best_length
+
+
+def test_sa_zad3(d):
+    
+    start = random_solution(len(d), random.Random(42))
+
+    for seed in [1, 2, 3]:
+
+        t0 = time.perf_counter()
+
+        tour, length = simulated_annealing(
+            start,
+            d,
+            T0=580,
+            alpha=0.99,
+            L=200,
+            Tmin=0.001,
+            move="invert",
+            seed=seed
+        )
+
+        elapsed = time.perf_counter() - t0
+
+        print(f"\nUruchomienie: {seed}")
+        print(f"Dlugosc trasy: {length:.2f}")
+        print("Najlepsza trasa:", one_based(tour))
+        print(f"Czas: {elapsed:.4f} s")
+
+# B1 - dokonczenie wyzarzania
+
+def calculate_T0(d, samples=100, seed=42):
+
+    rng = random.Random(seed)
+
+    deteriorations = []
+
+    for _ in range(samples):
+
+        s = random_solution(len(d), rng)
+
+        move = rng.choice(["swap", "insert", "invert"])
+
+        neighbor = random_neighbor(s, move, rng)
+
+        delta = tour_length(neighbor, d) - tour_length(s, d)
+
+        if delta > 0:
+            deteriorations.append(delta)
+
+    if not deteriorations:
+        raise ValueError("Nie znaleziono pogorszen.")
+
+    average_delta = mean(deteriorations)
+
+    T0 = -average_delta / math.log(0.8)
+
+    print("\n========== TEMPERATURA ==========")
+    print(f"Liczba pogorszen: {len(deteriorations)}")
+    print(f"Srednie pogorszenie: {average_delta:.2f}")
+    print(f"Temperatura poczatkowa T0: {T0:.2f}")
+
+    return T0
+
+
+# Eksperyment B1
+def experiment_B1(d, instance_name, repeats=5):
+
+    print(f"\n========== B1 - {instance_name} ==========")
+
+    alphas = [0.9, 0.95, 0.99, 0.995]
+    moves = ["swap", "insert", "invert"]
+
+    T0 = calculate_T0(d, samples=100, seed=42)
+
+    results = []
+
+    for move in moves:
+
+        for alpha in alphas:
+
+            lengths = []
+            times = []
+
+            for seed in range(1, repeats + 1):
+
+                start = random_solution(
+                    len(d),
+                    random.Random(seed)
+                )
+
+                t0 = time.perf_counter()
+
+                tour, length = simulated_annealing(
+                    start,
+                    d,
+                    T0=T0,
+                    alpha=alpha,
+                    L=200,
+                    Tmin=0.001,
+                    move=move,
+                    seed=seed
+                )
+
+                elapsed = time.perf_counter() - t0
+
+                lengths.append(length)
+                times.append(elapsed)
+
+            min_length = min(lengths)
+            avg_length = mean(lengths)
+            avg_time = mean(times)
+
+            results.append({
+                "Instancja": instance_name,
+                "Ruch": move,
+                "Alpha": alpha,
+                "Min": min_length,
+                "Srednia": avg_length,
+                "Czas": avg_time
+            })
+
+            print(
+                f"\nRuch: {move} | alfa: {alpha}"
+            )
+
+            print(f"Min: {min_length:.2f}")
+            print(f"Srednia: {avg_length:.2f}")
+            print(f"Sredni czas: {avg_time:.4f} s")
+
+    return results
+
+
+# zapis wynikow B1
+def save_B1_results(results):
+
+    with open(
+        "wyniki_B1.csv",
+        "w",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=[
+                "Instancja",
+                "Ruch",
+                "Alpha",
+                "Min",
+                "Srednia",
+                "Czas"
+            ]
+        )
+
+        writer.writeheader()
+        writer.writerows(results)
+
+    print("\nWyniki zapisano do pliku wyniki_B1.csv")
+
+
 if __name__ == "__main__":
 
     d = load_matrix("Przyklad_TSP_29.xlsx")
@@ -253,3 +472,41 @@ if __name__ == "__main__":
         print(f"\nRuch: {move}")
         print(f"Dlugosc: {length:.2f}")
         print("Najlepsza trasa:", [x + 1 for x in tour])
+
+    print("\n========== B0 ==========")
+    start = [0, 1, 4, 2, 3]
+
+    result, distance = hill_climbing(
+        start,
+        d,
+        "invert"
+    )
+
+    print("Trasa koncowa:", [x + 1 for x in result])
+    print("Dlugosc:", distance)
+
+    print("\n========== zad 3 ==========")
+    test_sa_zad3(d)
+
+
+    print("\n========== B1 ==========")
+
+    # Instancja 29
+    results_29 = experiment_B1(
+        d,
+        "29 miast",
+        repeats=5
+    )
+
+    save_B1_results(results_29)
+
+    # Instancja 48
+    d48 = load_matrix("Dane_TSP_48.xlsx")
+
+    results_48 = experiment_B1(
+        d48,
+        "48 miast",
+        repeats=5
+    )
+
+    save_B1_results(results_29 + results_48)
